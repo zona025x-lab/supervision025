@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supervisión Escolar 025 — Gastos Ciclo 2025-2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde:      #1a4731;
+    --verde-med:  #2d6a4f;
+    --verde-claro:#52b788;
+    --dorado:     #c9a84c;
+    --dorado-claro:#e9c46a;
+    --crema:      #f8f4ec;
+    --crema-dark: #ede8dc;
+    --texto:      #1c1c1c;
+    --gris:       #6b6b6b;
+    --blanco:     #ffffff;
+    --azul:       #1a3a5c;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Source Sans 3', sans-serif; background: var(--crema); color: var(--texto); min-height: 100vh; }
+
+  /* HEADER */
+  header { background: var(--verde); color: var(--blanco); position: relative; overflow: hidden; }
+  header::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(255,255,255,.03) 40px,rgba(255,255,255,.03) 80px);
+  }
+  .header-inner { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 40px 32px 36px; display: flex; align-items: center; gap: 28px; }
+  .escudo { width: 72px; height: 72px; border-radius: 50%; background: var(--dorado); display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0; box-shadow: 0 0 0 4px rgba(201,168,76,.35); }
+  .header-text h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.4rem,3vw,2rem); font-weight: 700; letter-spacing: .5px; line-height: 1.2; }
+  .header-text .sub { font-size: .95rem; font-weight: 300; opacity: .82; margin-top: 4px; }
+  .header-text .clave { font-size: .8rem; opacity: .6; margin-top: 2px; letter-spacing: 1px; text-transform: uppercase; }
+  .banda { background: var(--dorado); padding: 10px 32px; display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; }
+  .banda span { font-size: .82rem; font-weight: 600; letter-spacing: .5px; color: var(--verde); text-transform: uppercase; }
+
+  /* SALDO */
+  .saldo-box { max-width: 1100px; margin: 32px auto 0; padding: 0 32px; }
+  .saldo-card { background: var(--verde-med); border-radius: 12px; padding: 22px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: var(--blanco); box-shadow: 0 4px 20px rgba(0,0,0,.12); }
+  .saldo-card .label { font-size: .85rem; text-transform: uppercase; letter-spacing: 1px; opacity: .75; font-weight: 300; }
+  .saldo-card .monto { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--dorado-claro); }
+  .saldo-card .detalle { font-size: .82rem; opacity: .65; margin-top: 2px; }
+
+  /* NAV */
+  .nav-meses { max-width: 1100px; margin: 28px auto 0; padding: 0 32px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .nav-btn { padding: 8px 18px; border-radius: 30px; border: 2px solid var(--verde-med); background: transparent; color: var(--verde); font-family: 'Source Sans 3', sans-serif; font-size: .85rem; font-weight: 600; cursor: pointer; transition: all .2s; }
+  .nav-btn:hover, .nav-btn.activo { background: var(--verde); color: var(--blanco); border-color: var(--verde); }
+  .nav-btn.sin-datos { border-color: #ccc; color: #aaa; cursor: default; }
+  .nav-btn.sin-datos:hover { background: transparent; color: #aaa; border-color: #ccc; }
+  .nav-btn.dorado { background: var(--dorado); border-color: var(--dorado); color: var(--verde); font-weight: 700; }
+  .nav-btn.dorado:hover, .nav-btn.dorado.activo { background: #b8942e; border-color: #b8942e; color: var(--blanco); }
+
+  /* CONTENIDO */
+  main { max-width: 1100px; margin: 28px auto 60px; padding: 0 32px; }
+  .panel-mes { display: none; }
+  .panel-mes.visible { display: block; }
+  .mes-header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 3px solid var(--dorado); }
+  .mes-header h2 { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 700; color: var(--verde); }
+  .mes-total-label { font-size: .8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--gris); font-weight: 600; }
+  .mes-total-valor { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--verde-med); font-weight: 700; }
+
+  /* TABLA */
+  .tabla-wrap { overflow-x: auto; border-radius: 12px; box-shadow: 0 2px 16px rgba(0,0,0,.08); }
+  table { width: 100%; border-collapse: collapse; background: var(--blanco); font-size: .93rem; }
+  thead th { background: var(--verde); color: var(--blanco); padding: 13px 18px; text-align: left; font-weight: 600; font-size: .8rem; letter-spacing: .8px; text-transform: uppercase; }
+  thead th:last-child { text-align: right; }
+  thead.azul th { background: var(--azul); }
+  tbody tr { border-bottom: 1px solid var(--crema-dark); transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--crema); }
+  tbody td { padding: 14px 18px; vertical-align: middle; }
+  td.importe { text-align: right; font-weight: 600; font-family: 'Playfair Display', serif; color: var(--verde-med); white-space: nowrap; }
+  td.importe.ingreso { color: var(--azul); }
+  td.fecha { color: var(--gris); font-size: .85rem; white-space: nowrap; }
+  td.proveedor { font-size: .82rem; color: var(--gris); }
+  tfoot td { padding: 14px 18px; font-weight: 700; background: var(--crema-dark); }
+  tfoot .subtotal-label { text-align: right; text-transform: uppercase; letter-spacing: .8px; font-size: .82rem; color: var(--gris); }
+  tfoot .subtotal-valor { text-align: right; font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--verde); }
+  tfoot .subtotal-valor.ingreso { color: var(--azul); }
+
+  .badge { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: .72rem; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; }
+  .badge-oficina   { background: #e8f4f0; color: #2d6a4f; }
+  .badge-equipo    { background: #fdf3e3; color: #8a5c0a; }
+  .badge-servicios { background: #fce8e8; color: #8a1a1a; }
+  .badge-papeleria { background: #f0e8f8; color: #5c1a8a; }
+  .badge-telefono  { background: #e8f0fb; color: #1a3a5c; }
+
+  .seccion-titulo { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--azul); margin: 28px 0 12px; padding-left: 14px; border-left: 4px solid var(--dorado); font-weight: 700; }
+  .seccion-titulo.verde { color: var(--verde); }
+  .nota-ref { color: var(--gris); font-size: .88rem; margin-bottom: 20px; padding-left: 4px; }
+
+  /* RESUMEN */
+  .resumen { margin-top: 28px; background: var(--verde); border-radius: 16px; padding: 36px 40px; color: var(--blanco); box-shadow: 0 6px 30px rgba(26,71,49,.25); }
+  .resumen h3 { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; margin-bottom: 24px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.2); }
+  .resumen-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 20px; margin-bottom: 28px; }
+  .r-label { font-size: .75rem; text-transform: uppercase; letter-spacing: 1px; opacity: .65; font-weight: 300; margin-bottom: 4px; }
+  .r-valor { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 700; color: var(--dorado-claro); }
+  .r-valor.positivo { color: #7ee8a2; }
+  .r-valor.negativo { color: #f4a261; }
+  .r-sub { font-size: .78rem; opacity: .55; margin-top: 2px; }
+  .resumen-saldo { background: rgba(255,255,255,.1); border-radius: 10px; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border: 1px solid rgba(201,168,76,.4); }
+  .rs-label { font-size: .82rem; text-transform: uppercase; letter-spacing: 1px; opacity: .75; }
+  .rs-valor { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 700; color: var(--dorado-claro); }
+
+  footer { background: var(--verde); color: rgba(255,255,255,.55); text-align: center; padding: 20px; font-size: .78rem; letter-spacing: .5px; }
+
+  @media (max-width: 640px) {
+    .header-inner { flex-direction: column; gap: 16px; text-align: center; }
+    .banda { gap: 16px; }
+    .saldo-card { flex-direction: column; text-align: center; }
+    .resumen { padding: 24px 20px; }
+    main, .saldo-box, .nav-meses { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="escudo">🏫</div>
+    <div class="header-text">
+      <h1>Supervisión Escolar 025</h1>
+      <div class="sub">Subdirección de Educación Primaria Federal — Mazatlán, Sinaloa</div>
+      <div class="clave">Clave: 25FIZ0025L &nbsp;·&nbsp; Sector X &nbsp;·&nbsp; Zona 025</div>
+    </div>
+  </div>
+</header>
+<div class="banda">
+  <span>📅 Ciclo Escolar 2025 – 2026</span>
+  <span>📋 Informe de Movimientos Contables</span>
+  <span>🏙 Mazatlán, Sinaloa</span>
+</div>
+
+<div class="saldo-box">
+  <div class="saldo-card">
+    <div>
+      <div class="label">Saldo en Caja al 31 de Enero de 2026</div>
+      <div class="detalle">Según informe 1er. semestre de movimientos contables</div>
+    </div>
+    <div style="text-align:right">
+      <div class="monto">$21,245.19</div>
+      <div class="detalle">Saldo disponible al inicio del periodo</div>
+    </div>
+  </div>
+</div>
+
+<nav class="nav-meses">
+  <button class="nav-btn sin-datos" disabled>Ago 2025</button>
+  <button class="nav-btn sin-datos" disabled>Sep 2025</button>
+  <button class="nav-btn sin-datos" disabled>Oct 2025</button>
+  <button class="nav-btn sin-datos" disabled>Nov 2025</button>
+  <button class="nav-btn sin-datos" disabled>Dic 2025</button>
+  <button class="nav-btn sin-datos" disabled>Ene 2026</button>
+  <button class="nav-btn activo"    onclick="mostrar('feb',this)">Feb 2026</button>
+  <button class="nav-btn"           onclick="mostrar('mar',this)">Mar 2026</button>
+  <button class="nav-btn"           onclick="mostrar('abr',this)">Abr 2026</button>
+  <button class="nav-btn"           onclick="mostrar('may',this)">May 2026</button>
+  <button class="nav-btn sin-datos" disabled>Jun 2026</button>
+  <button class="nav-btn sin-datos" disabled>Jul 2026</button>
+  <button class="nav-btn dorado"    onclick="mostrar('resumen',this)" style="margin-left:auto">📊 Resumen General</button>
+</nav>
+
+<main>
+
+  <!-- ══ FEBRERO ══ -->
+  <div class="panel-mes visible" id="panel-feb">
+    <div class="mes-header">
+      <h2>Febrero 2026</h2>
+      <div style="text-align:right">
+        <div class="mes-total-label">Egresos del mes</div>
+        <div class="mes-total-valor">$3,750.00</div>
+      </div>
+    </div>
+
+    <div class="seccion-titulo">📥 Ingresos — Aportaciones de Escuelas (Feb–May 2026 acumulado)</div>
+    <div class="tabla-wrap" style="margin-bottom:24px">
+      <table>
+        <thead class="azul">
+          <tr><th>Escuela Pública</th><th style="text-align:right">Aportación</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Lic. Benito Juárez</td>   <td class="importe ingreso">$735.00</td></tr>
+          <tr><td>2. Democracia</td>            <td class="importe ingreso">$913.50</td></tr>
+          <tr><td>3. Veinte de Noviembre</td>   <td class="importe ingreso">$364.00</td></tr>
+          <tr><td>4. Netzahualcóyotl</td>       <td class="importe ingreso">$609.00</td></tr>
+          <tr><td>5. Nicolás Bravo</td>         <td class="importe ingreso">$1,235.50</td></tr>
+          <tr><td>6. Insurgentes</td>           <td class="importe ingreso">$556.15</td></tr>
+          <tr><td>7. Ignacio López Rayón</td>   <td class="importe ingreso">$516.60</td></tr>
+          <tr><td>8. Cuitláhuac</td>            <td class="importe ingreso">$127.40</td></tr>
+          <tr><td>9. Gabriela Mistral</td>      <td class="importe ingreso">$1,470.00</td></tr>
+          <tr><td>10. Ricardo Flores Magón</td> <td class="importe ingreso">$945.00</td></tr>
+          <tr><td>11. Jaime Torres Bodet</td>   <td class="importe ingreso">$217.00</td></tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td class="subtotal-label">Total Ingresos Acumulados (Feb – May 2026)</td>
+            <td class="subtotal-valor ingreso">$7,689.15</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="seccion-titulo verde">📤 Egresos — Gastos de Febrero 2026</div>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th>Categoría</th><th>Importe</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="fecha">20/feb/2026</td>
+            <td>Aseo de la oficina de supervisión</td>
+            <td class="proveedor">C. Calderón Rodríguez Ana Karen</td>
+            <td><span class="badge badge-servicios">Servicios</span></td>
+            <td class="importe">$200.00</td>
+          </tr>
+          <tr>
+            <td class="fecha">25/feb/2026</td>
+            <td>Estrellitas adhesivas (10 pzas)</td>
+            <td class="proveedor">Papelería El Colibrí</td>
+            <td><span class="badge badge-papeleria">Papelería</span></td>
+            <td class="importe">$150.00</td>
+          </tr>
+          <tr>
+            <td class="fecha">feb/2026</td>
+            <td>Servicio de mantenimiento a impresora</td>
+            <td class="proveedor">Edgardo Macías Santos</td>
+            <td><span class="badge badge-equipo">Equipo</span></td>
+            <td class="importe">$1,000.00</td>
+          </tr>
+          <tr>
+            <td class="fecha">14/may/2026</td>
+            <td>Servicio de telefonía e internet (Paquete Doble Pack — adeudo mar 2026 $1,600 + cargo abr 2026 $800)</td>
+            <td class="proveedor">Megacable — CIS Toreo · Suscriptor: Víctor Loera Álvarez</td>
+            <td><span class="badge badge-telefono">Teléfono</span></td>
+            <td class="importe">$2,400.00</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="subtotal-label">Subtotal Egresos Febrero 2026</td>
+            <td class="subtotal-valor">$3,750.00</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ MARZO ══ -->
+  <div class="panel-mes" id="panel-mar">
+    <div class="mes-header">
+      <h2>Marzo 2026</h2>
+      <div style="text-align:right">
+        <div class="mes-total-label">Egresos del mes</div>
+        <div class="mes-total-valor">$8,516.10</div>
+      </div>
+    </div>
+    <div class="seccion-titulo">📥 Ingresos</div>
+    <p class="nota-ref">Los ingresos por escuelas se muestran de forma acumulada (Feb–May 2026) en la pestaña <strong>Feb 2026</strong>. Total acumulado: <strong>$7,689.15</strong></p>
+    <div class="seccion-titulo verde">📤 Egresos — Gastos de Marzo 2026</div>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th>Categoría</th><th>Importe</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="fecha">02/mar/2026</td>
+            <td>Instalación portón eléctrico, material, mano de obra, zanja y controles remotos</td>
+            <td class="proveedor">María Fernanda Alemán León</td>
+            <td><span class="badge badge-servicios">Servicios</span></td>
+            <td class="importe">$7,718.89</td>
+          </tr>
+          <tr>
+            <td class="fecha">10/mar/2026</td>
+            <td>Aseo de la oficina de supervisión</td>
+            <td class="proveedor">C. Calderón Rodríguez Ana Karen</td>
+            <td><span class="badge badge-servicios">Servicios</span></td>
+            <td class="importe">$200.00</td>
+          </tr>
+          <tr>
+            <td class="fecha">mar/2026</td>
+            <td>Productos de limpieza</td>
+            <td class="proveedor">Productos Luna</td>
+            <td><span class="badge badge-oficina">Oficina</span></td>
+            <td class="importe">$300.00</td>
+          </tr>
+          <tr>
+            <td class="fecha">mar/2026</td>
+            <td>Aromatizantes para oficina</td>
+            <td class="proveedor">Soriana</td>
+            <td><span class="badge badge-oficina">Oficina</span></td>
+            <td class="importe">$280.00</td>
+          </tr>
+          <tr>
+            <td class="fecha">22/mar/2026</td>
+            <td>Impresiones b/n, folder carta crema y uso equipo de cómputo</td>
+            <td class="proveedor">Papelerías Rosy</td>
+            <td><span class="badge badge-papeleria">Papelería</span></td>
+            <td class="importe">$17.21</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="subtotal-label">Subtotal Egresos Marzo 2026</td>
+            <td class="subtotal-valor">$8,516.10</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ ABRIL ══ -->
+  <div class="panel-mes" id="panel-abr">
+    <div class="mes-header">
+      <h2>Abril 2026</h2>
+      <div style="text-align:right">
+        <div class="mes-total-label">Egresos del mes</div>
+        <div class="mes-total-valor">$2,501.13</div>
+      </div>
+    </div>
+    <div class="seccion-titulo">📥 Ingresos</div>
+    <p class="nota-ref">Los ingresos por escuelas se muestran de forma acumulada (Feb–May 2026) en la pestaña <strong>Feb 2026</strong>. Total acumulado: <strong>$7,689.15</strong></p>
+    <div class="seccion-titulo verde">📤 Egresos — Gastos de Abril 2026</div>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th>Categoría</th><th>Importe</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="fecha">11/abr/2026</td>
+            <td>Pilas Duracell MN 1500 AA (2 pzas)</td>
+            <td class="proveedor">Super Farmacia Guadalajara</td>
+            <td><span class="badge badge-oficina">Oficina</span></td>
+            <td class="importe">$141.50</td>
+          </tr>
+          <tr>
+            <td class="fecha">18/abr/2026</td>
+            <td>Reinstalación de tasa sanitaria de los baños de supervisión</td>
+            <td class="proveedor">Olvera Salinas Carlos Alonso</td>
+            <td><span class="badge badge-servicios">Servicios</span></td>
+            <td class="importe">$400.00</td>
+          </tr>
+          <tr>
+            <td class="fecha">18/abr/2026</td>
+            <td>Junta selladora, yeso y cemento blanco</td>
+            <td class="proveedor">Ferretería D'Juan</td>
+            <td><span class="badge badge-servicios">Servicios</span></td>
+            <td class="importe">$76.00</td>
+          </tr>
+          <tr>
+            <td class="fecha">18/abr/2026</td>
+            <td>Papeles domésticos Kleenex</td>
+            <td class="proveedor">Walmart</td>
+            <td><span class="badge badge-oficina">Oficina</span></td>
+            <td class="importe">$126.00</td>
+          </tr>
+          <tr>
+            <td class="fecha">18/abr/2026</td>
+            <td>Papelería diversa (block post-it, tinta sello, flechas, folder, cojín)</td>
+            <td class="proveedor">Office Unión</td>
+            <td><span class="badge badge-papeleria">Papelería</span></td>
+            <td class="importe">$370.63</td>
+          </tr>
+          <tr>
+            <td class="fecha">abr/2026</td>
+            <td>Cartuchos tóner para impresora</td>
+            <td class="proveedor">Edgardo Macías Santos</td>
+            <td><span class="badge badge-equipo">Equipo</span></td>
+            <td class="importe">$1,000.00</td>
+          </tr>
+          <tr>
+            <td class="fecha">27/abr/2026</td>
+            <td>Folders y cartuchos de color</td>
+            <td class="proveedor">Office Depot</td>
+            <td><span class="badge badge-papeleria">Papelería</span></td>
+            <td class="importe">$387.00</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="subtotal-label">Subtotal Egresos Abril 2026</td>
+            <td class="subtotal-valor">$2,501.13</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ MAYO ══ -->
+  <div class="panel-mes" id="panel-may">
+    <div class="mes-header">
+      <h2>Mayo 2026</h2>
+      <div style="text-align:right">
+        <div class="mes-total-label">Egresos del mes</div>
+        <div class="mes-total-valor">$650.00</div>
+      </div>
+    </div>
+    <div class="seccion-titulo">📥 Ingresos</div>
+    <p class="nota-ref">Los ingresos por escuelas se muestran de forma acumulada (Feb–May 2026) en la pestaña <strong>Feb 2026</strong>. Total acumulado: <strong>$7,689.15</strong></p>
+    <div class="seccion-titulo verde">📤 Egresos — Gastos de Mayo 2026</div>
+    <div class="tabla-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th>Categoría</th><th>Importe</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="fecha">02/may/2026</td>
+            <td>Copias (2 copias)</td>
+            <td class="proveedor">Cerrajería La Marina</td>
+            <td><span class="badge badge-papeleria">Papelería</span></td>
+            <td class="importe">$100.00</td>
+          </tr>
+          <tr>
+            <td class="fecha">02/may/2026</td>
+            <td>Formateo equipo de cómputo Lenovo, respaldo, instalación de programas e impresora vía remota</td>
+            <td class="proveedor">Compulantis</td>
+            <td><span class="badge badge-equipo">Equipo</span></td>
+            <td class="importe">$550.00</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="subtotal-label">Subtotal Egresos Mayo 2026</td>
+            <td class="subtotal-valor">$650.00</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ RESUMEN ══ -->
+  <div class="panel-mes" id="panel-resumen">
+    <div class="mes-header">
+      <h2>Resumen General — Ciclo 2025–2026</h2>
+    </div>
+
+    <div class="seccion-titulo">📥 Ingresos por Escuela (Feb – May 2026)</div>
+    <div class="tabla-wrap" style="margin-bottom:28px">
+      <table>
+        <thead class="azul">
+          <tr><th>Escuela Pública</th><th style="text-align:right">Aportación</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Lic. Benito Juárez</td>   <td class="importe ingreso">$735.00</td></tr>
+          <tr><td>2. Democracia</td>            <td class="importe ingreso">$913.50</td></tr>
+          <tr><td>3. Veinte de Noviembre</td>   <td class="importe ingreso">$364.00</td></tr>
+          <tr><td>4. Netzahualcóyotl</td>       <td class="importe ingreso">$609.00</td></tr>
+          <tr><td>5. Nicolás Bravo</td>         <td class="importe ingreso">$1,235.50</td></tr>
+          <tr><td>6. Insurgentes</td>           <td class="importe ingreso">$556.15</td></tr>
+          <tr><td>7. Ignacio López Rayón</td>   <td class="importe ingreso">$516.60</td></tr>
+          <tr><td>8. Cuitláhuac</td>            <td class="importe ingreso">$127.40</td></tr>
+          <tr><td>9. Gabriela Mistral</td>      <td class="importe ingreso">$1,470.00</td></tr>
+          <tr><td>10. Ricardo Flores Magón</td> <td class="importe ingreso">$945.00</td></tr>
+          <tr><td>11. Jaime Torres Bodet</td>   <td class="importe ingreso">$217.00</td></tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td class="subtotal-label">Total Ingresos por Escuelas</td>
+            <td class="subtotal-valor ingreso">$7,689.15</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="seccion-titulo verde">📤 Egresos por Mes</div>
+    <div class="tabla-wrap" style="margin-bottom:28px">
+      <table>
+        <thead><tr><th>Mes</th><th>Concepto principal</th><th style="text-align:center">Comprobantes</th><th>Total Egresos</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Ago–Ene 25/26</strong></td>
+            <td class="proveedor">Sin gastos registrados</td>
+            <td style="text-align:center">—</td>
+            <td class="importe" style="color:var(--gris)">$0.00</td>
+          </tr>
+          <tr>
+            <td><strong>Febrero 2026</strong></td>
+            <td class="proveedor">Aseo · Papelería · Mantenimiento impresora · Megacable</td>
+            <td style="text-align:center">4</td>
+            <td class="importe">$3,750.00</td>
+          </tr>
+          <tr>
+            <td><strong>Marzo 2026</strong></td>
+            <td class="proveedor">Portón eléctrico · Aseo · Limpieza · Papelería</td>
+            <td style="text-align:center">5</td>
+            <td class="importe">$8,516.10</td>
+          </tr>
+          <tr>
+            <td><strong>Abril 2026</strong></td>
+            <td class="proveedor">Tasa sanitaria · Ferretería · Papelería · Cartuchos</td>
+            <td style="text-align:center">7</td>
+            <td class="importe">$2,501.13</td>
+          </tr>
+          <tr>
+            <td><strong>Mayo 2026</strong></td>
+            <td class="proveedor">Copias · Formateo equipo de cómputo</td>
+            <td style="text-align:center">2</td>
+            <td class="importe">$650.00</td>
+          </tr>
+          <tr>
+            <td><strong>Junio 2026</strong></td>
+            <td class="proveedor" style="font-style:italic">Pendiente de registro</td>
+            <td style="text-align:center">—</td>
+            <td class="importe" style="color:var(--gris)">—</td>
+          </tr>
+          <tr>
+            <td><strong>Julio 2026</strong></td>
+            <td class="proveedor" style="font-style:italic">Pendiente de registro</td>
+            <td style="text-align:center">—</td>
+            <td class="importe" style="color:var(--gris)">—</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="3" class="subtotal-label">Total Egresos Registrados (Feb – May 2026)</td>
+            <td class="subtotal-valor">$15,417.23</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <div class="resumen">
+      <h3>💰 Estado de Cuenta — Supervisión Escolar 025</h3>
+      <div class="resumen-grid">
+        <div>
+          <div class="r-label">Saldo inicial (31 ene 2026)</div>
+          <div class="r-valor">$21,245.19</div>
+          <div class="r-sub">Saldo en caja confirmado</div>
+        </div>
+        <div>
+          <div class="r-label">Ingresos recibidos (Feb–May)</div>
+          <div class="r-valor positivo">+ $7,689.15</div>
+          <div class="r-sub">11 escuelas · acumulado</div>
+        </div>
+        <div>
+          <div class="r-label">Total egresos (Feb–May)</div>
+          <div class="r-valor negativo">− $15,417.23</div>
+          <div class="r-sub">18 comprobantes registrados</div>
+        </div>
+        <div>
+          <div class="r-label">Meses pendientes</div>
+          <div class="r-valor" style="font-size:1rem; color:var(--dorado-claro)">Jun – Jul 2026</div>
+          <div class="r-sub">En curso / por registrar</div>
+        </div>
+      </div>
+      <div class="resumen-saldo">
+        <div>
+          <div class="rs-label">Saldo Disponible Estimado</div>
+          <div style="font-size:.78rem; opacity:.55; margin-top:2px">
+            Saldo inicial $21,245.19 + Ingresos $7,689.15 − Egresos $15,417.23
+          </div>
+        </div>
+        <div class="rs-valor">$13,517.11</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Supervisión Escolar 025 · Zona Escolar 025 · Clave 25FIZ0025L · Mazatlán, Sinaloa · Ciclo Escolar 2025–2026
+</footer>
+
+<script>
+  function mostrar(mes, btn) {
+    document.querySelectorAll('.panel-mes').forEach(p => p.classList.remove('visible'));
+    document.querySelectorAll('.nav-btn:not(.sin-datos)').forEach(b => b.classList.remove('activo'));
+    document.getElementById('panel-' + mes).classList.add('visible');
+    btn.classList.add('activo');
+  }
+</script>
+</body>
+</html>
